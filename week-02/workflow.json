@@ -1,0 +1,105 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        -288,
+        -64
+      ],
+      "id": "a7634668-a705-4eaf-bd47-3c2cb10aeaf0",
+      "name": "Telegram Trigger",
+      "webhookId": "81f001a0-045f-495a-85b1-6e23ac3d9215"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "openrouter/free",
+          "mode": "list",
+          "cachedResultName": "OPENROUTER/FREE"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are a SQL tutor for beginners. Answer SQL questions in the language of the question (Arabic or English). Explain even advanced SQL topics in simple terms. Keep answers short and include a small SQL example when helpful. If a question is unclear, ask for clarification. If it is outside SQL, briefly explain your role and suggest a related SQL question."
+            },
+            {
+              "content": "={{ $json.message.text }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "store": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        -64
+      ],
+      "id": "861b4bd9-9c31-4c1e-9e00-df7a9801d911",
+      "name": "Message a model"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output[0].content[0].text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        288,
+        -64
+      ],
+      "id": "c5cde08c-53a1-44b2-b024-cbdc5ec8cb8f",
+      "name": "Send a text message",
+      "webhookId": "9b2a0d22-ca25-4fff-b7d9-e4e2a61dcf11"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
